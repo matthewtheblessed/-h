@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Магазин</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI', Roboto, sans-serif; background:#f9f9f9; color:#1e1e1e; line-height:1.6; }
+        .container { max-width:1200px; margin:0 auto; padding:0 20px; }
+        header { background:#111; padding:20px 0; border-bottom:3px solid #888; }
+        header .container { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+        .logo { font-size:28px; font-weight:700; color:#fff; letter-spacing:2px; cursor:pointer; }
+        .logo span { color:#aaa; }
+        nav a { color:#ccc; text-decoration:none; margin-left:30px; font-weight:500; transition:0.3s; cursor:pointer; }
+        nav a:hover { color:#fff; }
+        .hero { background:#fff; padding:80px 0 60px; text-align:center; border-bottom:1px solid #ddd; }
+        .hero h1 { font-size:48px; font-weight:700; color:#111; margin-bottom:20px; }
+        .hero h1 span { color:#888; }
+        .hero p { font-size:20px; color:#444; max-width:600px; margin:0 auto 30px; }
+        .products { background:#fff; padding:60px 0; }
+        .products h2 { text-align:center; font-size:36px; color:#111; margin-bottom:40px; }
+        .products h2 span { color:#888; }
+        .product-grid { display:flex; gap:30px; flex-wrap:wrap; justify-content:center; }
+        .product-card { background:#f9f9f9; border-radius:16px; padding:20px; width:260px; border:1px solid #e0e0e0; transition:0.3s; text-align:center; }
+        .product-card:hover { transform:translateY(-8px); box-shadow:0 12px 30px rgba(0,0,0,0.08); border-color:#888; }
+        .product-card img { width:100%; height:200px; background:#ddd; border-radius:12px; object-fit:cover; }
+        .product-card h3 { margin:15px 0 5px; color:#111; }
+        .product-card .price { font-size:24px; font-weight:700; color:#111; margin:10px 0; }
+        .product-card .btn-order { background:#111; color:#fff; border:none; padding:10px 30px; border-radius:40px; font-weight:600; cursor:pointer; transition:0.3s; width:100%; }
+        .product-card .btn-order:hover { background:#333; }
+        footer { background:#111; color:#aaa; padding:30px 0; text-align:center; border-top:3px solid #888; }
+        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); justify-content:center; align-items:center; z-index:1000; }
+        .modal.active { display:flex; }
+        .modal-content { background:#1a1a1a; color:#fff; padding:30px; border-radius:16px; width:400px; max-width:90%; border:2px solid #888; }
+        .modal-content h2 { margin-bottom:20px; }
+        .modal-content input, .modal-content textarea { width:100%; padding:10px; margin:8px 0; border-radius:8px; border:none; background:#222; color:#fff; font-size:16px; }
+        .modal-content .btn-submit { background:#888; color:#111; border:none; padding:12px; border-radius:40px; font-weight:700; width:100%; cursor:pointer; margin-top:10px; }
+        .modal-content .btn-submit:hover { background:#aaa; }
+        .modal-content .btn-close { background:#444; color:#fff; border:none; padding:8px 20px; border-radius:20px; cursor:pointer; margin-top:10px; }
+        .admin-panel { display:none; background:#1a1a1a; color:#fff; padding:30px 20px; border-radius:16px; margin:30px 0; border:2px solid #888; }
+        .admin-panel.active { display:block; }
+        .admin-panel input, .admin-panel textarea { width:100%; padding:10px; margin:5px 0 15px; border-radius:8px; border:none; background:#222; color:#fff; }
+        .admin-panel .btn-save { background:#888; color:#111; border:none; padding:12px 30px; border-radius:40px; font-weight:700; cursor:pointer; }
+        .admin-panel .btn-save:hover { background:#aaa; }
+        .admin-panel .product-edit { background:#2a2a2a; padding:15px; border-radius:12px; margin:15px 0; border-left:4px solid #888; }
+        .admin-panel .order-item { background:#2a2a2a; padding:15px; border-radius:10px; margin:10px 0; border-left:4px solid #888; display:flex; justify-content:space-between; flex-wrap:wrap; }
+        .admin-panel .order-item button { background:#444; color:#fff; border:none; padding:6px 16px; border-radius:20px; cursor:pointer; margin:3px; }
+        .admin-panel .order-item button:hover { background:#666; }
+        .admin-panel .order-item .del { background:#822; }
+        .admin-panel .order-item .del:hover { background:#a44; }
+        .admin-exit { background:#555; color:#fff; border:none; padding:8px 20px; border-radius:30px; cursor:pointer; margin-bottom:20px; }
+        .admin-exit:hover { background:#777; }
+        .admin-login { display:none; background:#1a1a1a; color:#fff; padding:30px; border-radius:16px; margin:30px 0; text-align:center; border:2px solid #888; }
+        .admin-login.active { display:block; }
+        .admin-login input { padding:12px; width:250px; border-radius:8px; border:none; background:#222; color:#fff; font-size:18px; }
+        .admin-login .btn-login { background:#888; color:#111; border:none; padding:12px 40px; border-radius:40px; font-weight:700; margin-left:10px; cursor:pointer; }
+        .admin-login .btn-login:hover { background:#aaa; }
+        .admin-login .hint { display:none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="logo" id="logo">BRAND<span>.</span></div>
+            <nav>
+                <a href="#">Главная</a>
+                <a href="#">Товары</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1 id="hero-title">Стиль, который <span>выбирают</span></h1>
+            <p id="hero-sub">Качественные товары для тех, кто ценит комфорт.</p>
+        </div>
+    </section>
+
+    <section class="products">
+        <div class="container">
+            <h2>Наши <span>товары</span></h2>
+            <div class="product-grid" id="productGrid"></div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p id="footer-text">© 2025 Твой бренд</p>
+        </div>
+    </footer>
+
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Оформить заказ</h2>
+            <input type="text" id="orderName" placeholder="Ваше имя" />
+            <input type="text" id="orderPhone" placeholder="Телефон" />
+            <textarea id="orderComment" rows="3" placeholder="Комментарий"></textarea>
+            <button class="btn-submit" onclick="submitOrder()">Отправить</button>
+            <button class="btn-close" onclick="closeModal()">Закрыть</button>
+        </div>
+    </div>
+
+    <div class="container" id="adminLoginContainer" style="display:none;">
+        <div class="admin-login active" id="adminLogin">
+            <h2>🔐</h2>
+            <input type="password" id="adminPass" placeholder="Пароль" />
+            <button class="btn-login" onclick="adminLogin()">Войти</button>
+        </div>
+    </div>
+
+    <div class="container" id="adminPanelContainer" style="display:none;">
+        <div class="admin-panel active" id="adminPanel">
+            <button class="admin-exit" onclick="adminLogout()">Выйти</button>
+            <h2>📦 Заказы</h2>
+            <div id="ordersList"></div>
+            <hr style="border-color:#444;margin:30px 0;" />
+            <h2>✏️ Товары</h2>
+            <div id="productEditor"></div>
+            <hr style="border-color:#444;margin:30px 0;" />
+            <h2>📝 Текст сайта</h2>
+            <label>Логотип:</label>
+            <input type="text" id="editLogo" value="BRAND" />
+            <label>Заголовок:</label>
+            <input type="text" id="editTitle" value="Стиль, который выбирают" />
+            <label>Подзаголовок:</label>
+            <input type="text" id="editSub" value="Качественные товары для тех, кто ценит комфорт." />
+            <label>Футер:</label>
+            <input type="text" id="editFooter" value="© 2025 Твой бренд" />
+            <button class="btn-save" onclick="saveAll()">💾 Сохранить всё</button>
+            <p style="color:#666;font-size:14px;margin-top:10px;">Обновите страницу (F5) после сохранения</p>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASS = "admin123";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7mTV1JwLvGY77nZDCg9UqnLzrm-LvRnrCwtdYcZ9r6j8e-WQ/exec";
+
+        const defaultProducts = [
+            { id: 1, img: "https://via.placeholder.com/300x200/eeeeee/999999?text=Товар", name: "Товар", desc: "Описание", price: "100 BYN" }
+        ];
+
+        if (!localStorage.getItem('products')) {
+            localStorage.setItem('products', JSON.stringify(defaultProducts));
+        }
+        if (!localStorage.getItem('orders')) {
+            localStorage.setItem('orders', JSON.stringify([]));
+        }
+
+        function loadData() {
+            const products = JSON.parse(localStorage.getItem('products'));
+            const logo = localStorage.getItem('logo') || "BRAND";
+            const title = localStorage.getItem('title') || "Стиль, который выбирают";
+            const sub = localStorage.getItem('sub') || "Качественные товары для тех, кто ценит комфорт.";
+            const footer = localStorage.getItem('footer') || "© 2025 Твой бренд";
+
+            document.getElementById('logo').innerHTML = logo + '<span>.</span>';
+            document.getElementById('hero-title').innerHTML = title.replace(/\bвыбирают\b/, '<span>выбирают</span>');
+            document.getElementById('hero-sub').textContent = sub;
+            document.getElementById('footer-text').textContent = footer;
+
+            renderProducts(products);
+        }
+
+        function renderProducts(products) {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = '';
+            products.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${p.img}" alt="${p.name}">
+                    <h3>${p.name}</h3>
+                    <p>${p.desc}</p>
+                    <div class="price">${p.price}</div>
+                    <button class="btn-order" onclick="openOrder('${p.name}', '${p.price}')">Заказать</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        let currentProduct = '';
+        let currentPrice = '';
+
+        function openOrder(name, price) {
+            currentProduct = name;
+            currentPrice = price;
+            document.getElementById('modalTitle').textContent = 'Заказать: ' + name;
+            document.getElementById('orderName').value = '';
+            document.getElementById('orderPhone').value = '';
+            document.getElementById('orderComment').value = '';
+            document.getElementById('orderModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('orderModal').classList.remove('active');
+        }
+
+        function submitOrder() {
+            const name = document.getElementById('orderName').value.trim();
+            const phone = document.getElementById('orderPhone').value.trim();
+            const comment = document.getElementById('orderComment').value.trim();
+            if (!name || !phone) {
+                alert('Заполните имя и телефон.');
+                return;
+            }
+            const order = {
+                name: name,
+                phone: phone,
+                product: currentProduct,
+                price: currentPrice,
+                comment: comment,
+                date: new Date().toLocaleString()
+            };
+
+            let orders = JSON.parse(localStorage.getItem('orders'));
+            orders.push({ ...order, id: Date.now(), status: 'новый' });
+            localStorage.setItem('orders', JSON.stringify(orders));
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(order)
+            }).then(() => {
+                closeModal();
+                alert('✅ Заказ отправлен! Мы свяжемся с вами.');
+            }).catch(() => {
+                closeModal();
+                alert('✅ Заказ сохранён локально. Проверьте админку.');
+            });
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('ordersList');
+            const orders = JSON.parse(localStorage.getItem('orders'));
+            if (!orders.length) {
+                container.innerHTML = '<p style="color:#888;">Нет заказов</p>';
+                return;
+            }
+            container.innerHTML = '';
+            orders.slice().reverse().forEach((o, idx) => {
+                const div = document.createElement('div');
+                div.className = 'order-item';
+                div.innerHTML = `
+                    <div>
+                        <strong>${o.name}</strong> (${o.phone})<br>
+                        ${o.product ? `<strong>Товар:</strong> ${o.product} (${o.price})<br>` : ''}
+                        ${o.comment ? `<span style="color:#aaa;">${o.comment}</span><br>` : ''}
+                        <span style="font-size:13px;color:#888;">${o.date}</span>
+                        <span style="color:#888;margin-left:15px;">Статус: ${o.status}</span>
+                    </div>
+                    <div>
+                        <button onclick="updateStatus(${idx})">✅ Статус</button>
+                        <button class="del" onclick="deleteOrder(${idx})">🗑️</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateStatus(index) {
+            let orders = JSON.parse(localStorage.getItem('orders'));
+            const statuses = ['новый', 'в обработке', 'отправлен', 'доставлен'];
+            const current = orders[index].status;
+            const next = statuses[(statuses.indexOf(current) + 1) % statuses.length];
+            orders[index].status = next;
+            localStorage.setItem('orders', JSON.stringify(orders));
+            renderOrders();
+        }
+
+        function deleteOrder(index) {
+            if (!confirm('Удалить заказ?')) return;
+            let orders = JSON.parse(localStorage.getItem('orders'));
+            orders.splice(index, 1);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            renderOrders();
+        }
+
+        function loadProductEditor() {
+            const products = JSON.parse(localStorage.getItem('products'));
+            const editor = document.getElementById('productEditor');
+            editor.innerHTML = '';
+            products.forEach((p, index) => {
+                const div = document.createElement('div');
+                div.className = 'product-edit';
+                div.innerHTML = `
+                    <h4>Товар ${index + 1}</h4>
+                    <label>Картинка URL:</label>
+                    <input type="text" class="edit-img" value="${p.img}">
+                    <label>Название:</label>
+                    <input type="text" class="edit-name" value="${p.name}">
+                    <label>Описание:</label>
+                    <input type="text" class="edit-desc" value="${p.desc}">
+                    <label>Цена:</label>
+                    <input type="text" class="edit-price" value="${p.price}">
+                    <button onclick="removeProduct(${index})" style="background:#822;color:#fff;border:none;padding:6px 16px;border-radius:20px;cursor:pointer;margin-top:10px;">Удалить</button>
+                `;
+                editor.appendChild(div);
+            });
+            document.getElementById('editLogo').value = localStorage.getItem('logo') || "BRAND";
+            document.getElementById('editTitle').value = localStorage.getItem('title') || "Стиль, который выбирают";
+            document.getElementById('editSub').value = localStorage.getItem('sub') || "Качественные товары для тех, кто ценит комфорт.";
+            document.getElementById('editFooter').value = localStorage.getItem('footer') || "© 2025 Твой бренд";
+        }
+
+        function removeProduct(index) {
+            if (!confirm('Удалить этот товар?')) return;
+            let products = JSON.parse(localStorage.getItem('products'));
+            products.splice(index, 1);
+            localStorage.setItem('products', JSON.stringify(products));
+            loadProductEditor();
+            renderProducts(products);
+        }
+
+        function saveAll() {
+            const logo = document.getElementById('editLogo').value;
+            const title = document.getElementById('editTitle').value;
+            const sub = document.getElementById('editSub').value;
+            const footer = document.getElementById('editFooter').value;
+            localStorage.setItem('logo', logo);
+            localStorage.setItem('title', title);
+            localStorage.setItem('sub', sub);
+            localStorage.setItem('footer', footer);
+
+            const products = [];
+            document.querySelectorAll('.product-edit').forEach(div => {
+                products.push({
+                    id: Date.now() + Math.random(),
+                    img: div.querySelector('.edit-img').value,
+                    name: div.querySelector('.edit-name').value,
+                    desc: div.querySelector('.edit-desc').value,
+                    price: div.querySelector('.edit-price').value
+                });
+            });
+            localStorage.setItem('products', JSON.stringify(products));
+
+            alert('✅ Сохранено! Обновите страницу.');
+            location.reload();
+        }
+
+        document.getElementById('logo').addEventListener('dblclick', function() {
+            document.getElementById('adminLoginContainer').style.display = 'block';
+        });
+
+        function adminLogin() {
+            const input = document.getElementById('adminPass');
+            if (input.value === ADMIN_PASS) {
+                document.getElementById('adminLoginContainer').style.display = 'none';
+                document.getElementById('adminPanelContainer').style.display = 'block';
+                renderOrders();
+                loadProductEditor();
+                input.value = '';
+            } else {
+                alert('Неверный пароль');
+                input.value = '';
+            }
+        }
+
+        function adminLogout() {
+            document.getElementById('adminPanelContainer').style.display = 'none';
+            document.getElementById('adminLoginContainer').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        window.onload = loadData;
+    </script>
+</body>
+</html>
