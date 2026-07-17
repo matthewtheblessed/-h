@@ -3,60 +3,342 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Магазин</title>
+    <title>Твой Магазин</title>
     <style>
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body { font-family:'Segoe UI', Roboto, sans-serif; background:#f9f9f9; color:#1e1e1e; line-height:1.6; }
-        .container { max-width:1200px; margin:0 auto; padding:0 20px; }
-        header { background:#111; padding:20px 0; border-bottom:3px solid #888; }
-        header .container { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; }
-        .logo { font-size:28px; font-weight:700; color:#fff; letter-spacing:2px; cursor:pointer; }
-        .logo span { color:#aaa; }
-        nav a { color:#ccc; text-decoration:none; margin-left:30px; font-weight:500; transition:0.3s; cursor:pointer; }
-        nav a:hover { color:#fff; }
-        .hero { background:#fff; padding:80px 0 60px; text-align:center; border-bottom:1px solid #ddd; }
-        .hero h1 { font-size:48px; font-weight:700; color:#111; margin-bottom:20px; }
-        .hero h1 span { color:#888; }
-        .hero p { font-size:20px; color:#444; max-width:600px; margin:0 auto 30px; }
-        .products { background:#fff; padding:60px 0; }
-        .products h2 { text-align:center; font-size:36px; color:#111; margin-bottom:40px; }
-        .products h2 span { color:#888; }
-        .product-grid { display:flex; gap:30px; flex-wrap:wrap; justify-content:center; }
-        .product-card { background:#f9f9f9; border-radius:16px; padding:20px; width:260px; border:1px solid #e0e0e0; transition:0.3s; text-align:center; }
-        .product-card:hover { transform:translateY(-8px); box-shadow:0 12px 30px rgba(0,0,0,0.08); border-color:#888; }
-        .product-card img { width:100%; height:200px; background:#ddd; border-radius:12px; object-fit:cover; }
-        .product-card h3 { margin:15px 0 5px; color:#111; }
-        .product-card .price { font-size:24px; font-weight:700; color:#111; margin:10px 0; }
-        .product-card .btn-order { background:#111; color:#fff; border:none; padding:10px 30px; border-radius:40px; font-weight:600; cursor:pointer; transition:0.3s; width:100%; }
-        .product-card .btn-order:hover { background:#333; }
-        footer { background:#111; color:#aaa; padding:30px 0; text-align:center; border-top:3px solid #888; }
-        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); justify-content:center; align-items:center; z-index:1000; }
-        .modal.active { display:flex; }
-        .modal-content { background:#1a1a1a; color:#fff; padding:30px; border-radius:16px; width:400px; max-width:90%; border:2px solid #888; }
-        .modal-content h2 { margin-bottom:20px; }
-        .modal-content input, .modal-content textarea { width:100%; padding:10px; margin:8px 0; border-radius:8px; border:none; background:#222; color:#fff; font-size:16px; }
-        .modal-content .btn-submit { background:#888; color:#111; border:none; padding:12px; border-radius:40px; font-weight:700; width:100%; cursor:pointer; margin-top:10px; }
-        .modal-content .btn-submit:hover { background:#aaa; }
-        .modal-content .btn-close { background:#444; color:#fff; border:none; padding:8px 20px; border-radius:20px; cursor:pointer; margin-top:10px; }
-        .admin-panel { display:none; background:#1a1a1a; color:#fff; padding:30px 20px; border-radius:16px; margin:30px 0; border:2px solid #888; }
-        .admin-panel.active { display:block; }
-        .admin-panel input, .admin-panel textarea { width:100%; padding:10px; margin:5px 0 15px; border-radius:8px; border:none; background:#222; color:#fff; }
-        .admin-panel .btn-save { background:#888; color:#111; border:none; padding:12px 30px; border-radius:40px; font-weight:700; cursor:pointer; }
-        .admin-panel .btn-save:hover { background:#aaa; }
-        .admin-panel .product-edit { background:#2a2a2a; padding:15px; border-radius:12px; margin:15px 0; border-left:4px solid #888; }
-        .admin-panel .order-item { background:#2a2a2a; padding:15px; border-radius:10px; margin:10px 0; border-left:4px solid #888; display:flex; justify-content:space-between; flex-wrap:wrap; }
-        .admin-panel .order-item button { background:#444; color:#fff; border:none; padding:6px 16px; border-radius:20px; cursor:pointer; margin:3px; }
-        .admin-panel .order-item button:hover { background:#666; }
-        .admin-panel .order-item .del { background:#822; }
-        .admin-panel .order-item .del:hover { background:#a44; }
-        .admin-exit { background:#555; color:#fff; border:none; padding:8px 20px; border-radius:30px; cursor:pointer; margin-bottom:20px; }
-        .admin-exit:hover { background:#777; }
-        .admin-login { display:none; background:#1a1a1a; color:#fff; padding:30px; border-radius:16px; margin:30px 0; text-align:center; border:2px solid #888; }
-        .admin-login.active { display:block; }
-        .admin-login input { padding:12px; width:250px; border-radius:8px; border:none; background:#222; color:#fff; font-size:18px; }
-        .admin-login .btn-login { background:#888; color:#111; border:none; padding:12px 40px; border-radius:40px; font-weight:700; margin-left:10px; cursor:pointer; }
-        .admin-login .btn-login:hover { background:#aaa; }
-        .admin-login .hint { display:none; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: #f9f9f9;
+            color: #1e1e1e;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ШАПКА */
+        header {
+            background: #111;
+            padding: 20px 0;
+            border-bottom: 3px solid #888;
+        }
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 2px;
+            cursor: pointer;
+        }
+        .logo span {
+            color: #aaa;
+        }
+        nav a {
+            color: #ccc;
+            text-decoration: none;
+            margin-left: 30px;
+            font-weight: 500;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        nav a:hover {
+            color: #fff;
+        }
+
+        /* ГЕРОЙ */
+        .hero {
+            background: #fff;
+            padding: 80px 0 60px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 20px;
+        }
+        .hero h1 span {
+            color: #888;
+        }
+        .hero p {
+            font-size: 20px;
+            color: #444;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+
+        /* ТОВАРЫ */
+        .products {
+            background: #fff;
+            padding: 60px 0;
+        }
+        .products h2 {
+            text-align: center;
+            font-size: 36px;
+            color: #111;
+            margin-bottom: 40px;
+        }
+        .products h2 span {
+            color: #888;
+        }
+        .product-grid {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .product-card {
+            background: #f9f9f9;
+            border-radius: 16px;
+            padding: 20px;
+            width: 260px;
+            border: 1px solid #e0e0e0;
+            transition: 0.3s;
+            text-align: center;
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+            border-color: #888;
+        }
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            background: #ddd;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+        .product-card h3 {
+            margin: 15px 0 5px;
+            color: #111;
+        }
+        .product-card .price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111;
+            margin: 10px 0;
+        }
+        .product-card .btn-order {
+            background: #111;
+            color: #fff;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+        .product-card .btn-order:hover {
+            background: #333;
+        }
+
+        /* ФУТЕР */
+        footer {
+            background: #111;
+            color: #aaa;
+            padding: 30px 0;
+            text-align: center;
+            border-top: 3px solid #888;
+        }
+
+        /* МОДАЛКА */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: #1a1a1a;
+            color: #fff;
+            padding: 30px;
+            border-radius: 16px;
+            width: 400px;
+            max-width: 90%;
+            border: 2px solid #888;
+        }
+        .modal-content h2 {
+            margin-bottom: 20px;
+        }
+        .modal-content input,
+        .modal-content textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: none;
+            background: #222;
+            color: #fff;
+            font-size: 16px;
+        }
+        .modal-content .btn-submit {
+            background: #888;
+            color: #111;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .modal-content .btn-submit:hover {
+            background: #aaa;
+        }
+        .modal-content .btn-close {
+            background: #444;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* АДМИН-ПАНЕЛЬ (скрыта) */
+        .admin-panel {
+            display: none;
+            background: #1a1a1a;
+            color: #fff;
+            padding: 30px 20px;
+            border-radius: 16px;
+            margin: 30px 0;
+            border: 2px solid #888;
+        }
+        .admin-panel.active {
+            display: block;
+        }
+        .admin-panel input,
+        .admin-panel textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0 15px;
+            border-radius: 8px;
+            border: none;
+            background: #222;
+            color: #fff;
+        }
+        .admin-panel .btn-save {
+            background: #888;
+            color: #111;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .admin-panel .btn-save:hover {
+            background: #aaa;
+        }
+        .admin-panel .product-edit {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid #888;
+        }
+        .admin-panel .order-item {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #888;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .admin-panel .order-item button {
+            background: #444;
+            color: #fff;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 3px;
+        }
+        .admin-panel .order-item button:hover {
+            background: #666;
+        }
+        .admin-panel .order-item .del {
+            background: #822;
+        }
+        .admin-panel .order-item .del:hover {
+            background: #a44;
+        }
+        .admin-exit {
+            background: #555;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        .admin-exit:hover {
+            background: #777;
+        }
+        .admin-login {
+            display: none;
+            background: #1a1a1a;
+            color: #fff;
+            padding: 30px;
+            border-radius: 16px;
+            margin: 30px 0;
+            text-align: center;
+            border: 2px solid #888;
+        }
+        .admin-login.active {
+            display: block;
+        }
+        .admin-login input {
+            padding: 12px;
+            width: 250px;
+            border-radius: 8px;
+            border: none;
+            background: #222;
+            color: #fff;
+            font-size: 18px;
+        }
+        .admin-login .btn-login {
+            background: #888;
+            color: #111;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 40px;
+            font-weight: 700;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        .admin-login .btn-login:hover {
+            background: #aaa;
+        }
+        .admin-login .hint {
+            display: none;
+        }
     </style>
 </head>
 <body>
